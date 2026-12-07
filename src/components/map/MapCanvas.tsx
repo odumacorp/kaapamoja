@@ -146,7 +146,7 @@ export default function MapCanvas({ listings, selectedId, onSelect, onUserMove, 
       programmatic.current = true;
       m.fitBounds(b, { padding: { top: 90, bottom: 190, left: 50, right: 50 }, maxZoom: 15, duration: 600 });
     };
-    if (m.loaded()) go(); else m.once("load", go);
+    if (m.isStyleLoaded()) go(); else m.once("load", go);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);
 
@@ -174,9 +174,12 @@ export default function MapCanvas({ listings, selectedId, onSelect, onUserMove, 
   }, [zone, mapRef]);
 
   // Tilt the map and raise buildings. Building shapes come from OpenFreeMap vector tiles (OpenStreetMap data).
+  const firstTilt = useRef(true);
   useEffect(() => {
     const m = mapRef.current;
     if (!m) return;
+    // Skip the first run so the opening animation does not cancel the fit to results.
+    if (firstTilt.current) { firstTilt.current = false; if (!tilt) return; }
     const apply = () => {
       if (tilt) {
         if (!m.getSource("ofm")) m.addSource("ofm", { type: "vector", url: "https://tiles.openfreemap.org/planet" });

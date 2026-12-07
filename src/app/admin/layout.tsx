@@ -3,6 +3,8 @@ import Link from "next/link";
 import { BarChart3, ClipboardList, CreditCard, FileText, Flag, ListChecks, Settings, ShieldCheck, Users, UserCog } from "lucide-react";
 import { can, requireStaff, type Permission } from "@/lib/admin";
 import { LogoMark } from "@/components/brand/Logo";
+import { SetupNote } from "@/components/SetupNote";
+import { supabaseConfigured } from "@/lib/supabase/env";
 import { brand } from "@/config/brand";
 
 export const metadata: Metadata = { title: { default: "Admin", template: `%s | ${brand.name} admin` }, robots: { index: false, follow: false } };
@@ -22,6 +24,7 @@ const nav: { href: string; label: string; icon: typeof Users; perm?: Permission 
 
 // Every admin page runs through this layout, so the role check happens on the server for all of them.
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  if (!supabaseConfigured) return <SetupNote />;
   const staff = await requireStaff();
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">

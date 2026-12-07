@@ -43,6 +43,7 @@ export function Hero({ title, sub, areas = [] }: { title?: string; sub?: string;
           <div className="mt-5 flex flex-wrap gap-3">
             <ButtonLink href={appHref("/map")} track="Find a room">{t("hero.find")}</ButtonLink>
             <ButtonLink href={appHref("/post")} variant="accent" track="Post a room">{t("hero.post")}</ButtonLink>
+            <ButtonLink href="/demo" variant="ghost" track="Try the demo">Try the demo</ButtonLink>
           </div>
         </div>
         <div className="flex justify-center">
