@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
@@ -43,7 +44,7 @@ export function Hero({ title, sub, areas = [] }: { title?: string; sub?: string;
               {t("hero.searchBtn")}
             </button>
           </form>
-          {areas.length > 0 && <ul className="mt-3 flex flex-wrap gap-2" aria-label="Popular areas">{areas.map((a) => <li key={a}><a href={`${appHref("/map")}?q=${encodeURIComponent(a)}`} data-track={`Area: ${a}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold hover:bg-primary-soft">{a}</a></li>)}</ul>}
+          {areas.length > 0 && <ul className="mt-3 flex flex-wrap gap-2" aria-label="Popular areas">{areas.map((a) => <li key={a}><Link href={`${appHref("/map")}?q=${encodeURIComponent(a)}`} data-track={`Area: ${a}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold hover:bg-primary-soft">{a}</Link></li>)}</ul>}
           <div className="mt-5 flex flex-wrap gap-3">
             <ButtonLink href={appHref("/map")} track="Find a room">{t("hero.find")}</ButtonLink>
             <ButtonLink href={appHref("/post")} variant="accent" track="Post a room">{t("hero.post")}</ButtonLink>

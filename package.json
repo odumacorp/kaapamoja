@@ -5,6 +5,7 @@
   "scripts": {
     "predev": "node scripts/copy-map-worker.mjs",
     "dev": "next dev",
+    "build:pages": "node scripts/copy-map-worker.mjs && node scripts/build-pages.mjs",
     "prebuild": "node scripts/copy-map-worker.mjs",
     "build": "next build",
     "start": "next start",

@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".pages-build/**",
     // third-party script copied in before dev and build
     "public/maplibre-gl-worker.mjs",
   ]),

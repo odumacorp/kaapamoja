@@ -51,7 +51,7 @@ export function Logo({ className, showCompany = false }: { className?: string; s
 
 /** Oduma Corp's round logo. */
 export function OdumaMark({ size = 24, className }: { size?: number; className?: string }) {
-  return <Image src="/brand/oduma-corp.png" alt="" width={size} height={size} className={cn("shrink-0 rounded-full", className)} />;
+  return <Image src={`${brand.basePath}/brand/oduma-corp.png`} alt="" width={size} height={size} className={cn("shrink-0 rounded-full", className)} />;
 }
 
 /** Logo and name of the parent company, linking to its website. */

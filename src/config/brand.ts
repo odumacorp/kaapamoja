@@ -16,6 +16,9 @@ export const brand = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   /** Where the app lives. Change to a full URL (e.g. https://app.kaapamoja.co.ke) to move it to a subdomain. */
   appBase: process.env.NEXT_PUBLIC_APP_URL ?? "/app",
+  demoOnly: process.env.NEXT_PUBLIC_DEMO_ONLY === "true",
+  /** Set only for the Pages preview, which is served from a sub-path. */
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
   support: {
     email: "support@odumacorp.com",
   },
@@ -38,6 +41,8 @@ export const brand = {
 
 /** Build a link into the app. Works for both "/app" paths and a future subdomain. */
 export function appHref(path = ""): string {
+  // The static preview on GitHub Pages has no app behind it, so every app link opens the demo.
+  if (brand.demoOnly) return "/demo";
   const base = brand.appBase.replace(/\/$/, "");
   return `${base}${path}`;
 }

@@ -46,3 +46,6 @@ AGENTS.md
 
 # copied from the map library before dev and build
 /public/maplibre-gl-worker.mjs
+
+# static preview build
+/.pages-build/

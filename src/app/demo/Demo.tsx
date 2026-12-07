@@ -119,14 +119,14 @@ export function Demo() {
           </section>
         )}
 
-        <section className="mt-10 rounded-card bg-primary-dark p-6 text-center text-white">
+        {!brand.demoOnly && <section className="mt-10 rounded-card bg-primary-dark p-6 text-center text-white">
           <h2 className="text-2xl font-extrabold">Ready for real rooms?</h2>
           <p className="mt-1 text-white/80">Create a free account to message hosts, save rooms and post your own.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <Link href={appHref("/map")} className="inline-flex min-h-12 items-center rounded-full bg-white px-6 font-bold text-primary-dark">Find a room</Link>
             <Link href={appHref("/post")} className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-bold text-foreground">Post a room</Link>
           </div>
-        </section>
+        </section>}
       </main>
     </div>
   );

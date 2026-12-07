@@ -7,7 +7,7 @@ import { Logo } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { useT } from "@/i18n/LocaleProvider";
 import { useSignedIn } from "@/lib/session";
-import { appHref } from "@/config/brand";
+import { appHref, brand } from "@/config/brand";
 
 export function Header() {
   const { t } = useT();
@@ -19,7 +19,7 @@ export function Header() {
     { href: "#safety", label: t("nav.safety") },
     { href: "/about", label: t("nav.about") },
   ];
-  const cta = signedIn ? t("nav.continue") : t("nav.open");
+  const cta = brand.demoOnly ? "Try the demo" : signedIn ? t("nav.continue") : t("nav.open");
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-background/90 backdrop-blur">
