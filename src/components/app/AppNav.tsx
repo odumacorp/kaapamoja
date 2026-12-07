@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { supabaseConfigured } from "@/lib/supabase/env";
-import { Heart, Map, MessageCircle, PlusCircle, User } from "lucide-react";
+import { Heart, Home, Map, MessageCircle, PlusCircle, User } from "lucide-react";
 import { appHref } from "@/config/brand";
 import { cn } from "@/lib/utils";
 
-const items = [
+const items: { href: string; label: string; icon: typeof Map; root?: boolean }[] = [
+  { href: "/", label: "Home", icon: Home, root: true },
   { href: "/map", label: "Map", icon: Map },
   { href: "/saved", label: "Saved", icon: Heart },
   { href: "/post", label: "Post", icon: PlusCircle },
@@ -41,9 +42,9 @@ export function AppNav() {
   return (
     <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-x-auto md:inset-y-0 md:left-0 md:w-24 md:border-r md:border-t-0">
       <ul className="mx-auto flex max-w-lg justify-around md:h-full md:flex-col md:justify-start md:gap-2 md:pt-6">
-        {items.map(({ href, label, icon: Icon }) => {
-          const full = appHref(href);
-          const active = pathname.startsWith(full);
+        {items.map(({ href, label, icon: Icon, root }) => {
+          const full = root ? "/" : appHref(href);
+          const active = !root && pathname.startsWith(full);
           return (
             <li key={href}>
               <Link

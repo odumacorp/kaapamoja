@@ -8,6 +8,7 @@ import type * as maplibregl from "maplibre-gl";
 import { Donut, SHARE_COLORS } from "@/components/ui/Donut";
 import { FloorPlan } from "@/components/listing/FloorPlan";
 import { LogoMark } from "@/components/brand/Logo";
+import { BackHome } from "@/components/BackHome";
 import { HOUSE_LABEL, SPLITS } from "@/lib/listing/types";
 import { brand, appHref } from "@/config/brand";
 import { cn, formatKES } from "@/lib/utils";
@@ -47,6 +48,7 @@ export function Demo() {
       <div role="note" className="bg-primary-soft px-4 py-2 text-center text-sm">These are sample listings made up for this demo. Nothing is saved and no one is contacted.</div>
 
       <main className="mx-auto max-w-6xl px-4 py-6">
+        {!open && <BackHome fallback="/" className="mb-4" />}
         {open ? <Detail l={open} onBack={() => setOpenId(null)} match={score(open)} /> : (
           <>
             <h1 className="text-3xl font-extrabold">Try finding a room</h1>

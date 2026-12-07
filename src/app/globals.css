@@ -66,3 +66,12 @@ h1, h2, h3, h4 {
   50% { transform: translateY(-6px); }
 }
 .pin-bounce { animation: pin-bounce 1.6s ease-in-out infinite; }
+
+@keyframes float-a { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(-2deg); } }
+@keyframes float-b { 0%, 100% { transform: translateY(0) rotate(2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+@keyframes drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(18px, -14px) scale(1.06); } }
+@keyframes window-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.float-a { animation: float-a 6s ease-in-out infinite; }
+.float-b { animation: float-b 7.5s ease-in-out infinite; }
+.drift { animation: drift 14s ease-in-out infinite; }
+.window-glow { animation: window-glow 4s ease-in-out infinite; }

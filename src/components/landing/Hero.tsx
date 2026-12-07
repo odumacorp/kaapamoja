@@ -5,6 +5,8 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { HeroSceneLoader } from "./HeroSceneLoader";
+import { HeroChips } from "./HeroChips";
+import { Skyline } from "./Skyline";
 import { useT } from "@/i18n/LocaleProvider";
 import { appHref } from "@/config/brand";
 
@@ -20,8 +22,10 @@ export function Hero({ title, sub, areas = [] }: { title?: string; sub?: string;
   }
 
   return (
-    <section className="hero-gradient">
-      <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-16 pt-10 md:grid-cols-2 md:pt-16">
+    <section className="hero-gradient relative overflow-hidden">
+      <span aria-hidden className="drift pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-accent/25 blur-3xl" />
+      <span aria-hidden className="drift pointer-events-none absolute -right-20 top-0 size-80 rounded-full bg-sky/30 blur-3xl" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pb-32 pt-10 sm:pb-40 md:grid-cols-2 md:pt-16 lg:pb-48">
         <div>
           <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">{locale === "en" && title ? title : t("hero.title")}</h1>
           <p className="mt-4 max-w-lg text-lg text-muted">{locale === "en" && sub ? sub : t("hero.sub")}</p>
@@ -46,10 +50,12 @@ export function Hero({ title, sub, areas = [] }: { title?: string; sub?: string;
             <ButtonLink href="/demo" variant="ghost" track="Try the demo">Try the demo</ButtonLink>
           </div>
         </div>
-        <div className="flex justify-center">
+        <div className="relative flex justify-center">
           <HeroSceneLoader targetId="hero-3d" />
+          <HeroChips />
         </div>
       </div>
+      <Skyline />
     </section>
   );
 }

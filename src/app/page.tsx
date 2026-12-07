@@ -1,6 +1,7 @@
 import { Header } from "@/components/landing/Header";
 import { Hero } from "@/components/landing/Hero";
 import { Stats } from "@/components/landing/Stats";
+import { AppShowcase } from "@/components/landing/AppShowcase";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { MapPreview } from "@/components/landing/MapPreview";
 import { RentSplit } from "@/components/landing/RentSplit";
@@ -54,6 +55,7 @@ export default async function Landing() {
       <main>
         <Hero title={content.heroTitle} sub={content.heroSub} areas={content.areas} />
         <Stats rooms={stats.rooms} areas={stats.areas} minRooms={settings.statsThreshold.rooms} minAreas={settings.statsThreshold.areas} />
+        <AppShowcase />
         <HowItWorks />
         <MapPreview listings={mapListings} />
         <RentSplit />
