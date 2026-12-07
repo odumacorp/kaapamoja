@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
+import "./worker";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { NAIROBI } from "@/lib/geo";
 import { osmStyle } from "./style";

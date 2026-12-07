@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, requireStaff, PERMISSIONS } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 import { createClient as createAnon } from "@supabase/supabase-js";
 
 export type Result = { ok: boolean; message: string };
@@ -28,7 +29,7 @@ export async function userBulk(rawIds: string[], action: "suspend" | "unsuspend"
   else if (action === "verify_id") await db.from("profiles").update({ id_verified: true }).in("id", allowed);
   else if (action === "unverify") await db.from("profiles").update({ phone_verified: false, id_verified: false, landlord_verified: false }).in("id", allowed);
   else {
-    const anon = createAnon(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+    const anon = createAnon(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
     let sent = 0;
     for (const id of allowed) {
       const { data } = await db.auth.admin.getUserById(id);

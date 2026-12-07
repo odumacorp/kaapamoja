@@ -14,7 +14,7 @@ const schema = z.object({
 const recent = new Map<string, number[]>();
 
 export async function POST(req: Request) {
-  if (!supabaseConfigured || !process.env.SUPABASE_SERVICE_ROLE_KEY) return new NextResponse(null, { status: 204 });
+  if (!supabaseConfigured || !(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY)) return new NextResponse(null, { status: 204 });
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return new NextResponse(null, { status: 400 });
   const { event, path, target, session } = parsed.data;

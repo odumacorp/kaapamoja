@@ -1,13 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 /** Paths inside the app that need a signed-in user. Everything else is public. */
 const PROTECTED = ["/admin", "/app/post", "/app/saved", "/app/chats", "/app/profile", "/app/onboarding", "/app/landlord"];
 const PUBLIC_EXCEPTIONS = ["/app/landlord/signup"];
 
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = supabaseUrl;
+  const key = supabaseKey;
   if (!url || !key) return NextResponse.next();
 
   let response = NextResponse.next({ request });

@@ -24,8 +24,9 @@ Everything is listed in `.env.example`. The essentials:
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Public address of the site (metadata, sitemap, share links) |
 | `NEXT_PUBLIC_APP_URL` | `/app` by default. Set to e.g. `https://app.kaapamoja.co.ke` to move the app to a subdomain |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | From Supabase, Project Settings, API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Used by admin pages, payments and the seed scripts |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | From Supabase, Connect. The older name `NEXT_PUBLIC_SUPABASE_ANON_KEY` also works |
+| `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`) | Server only. Used by admin pages, payments and the seed scripts |
+| `SUPABASE_DB_URL` | Only for `npm run migrate` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used once by `npm run seed:admin` |
 | `MPESA_*` | Daraja credentials (see "M-Pesa") |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Push notifications (optional) |
@@ -39,9 +40,11 @@ Product name, company name, links, support contact and colours live in one file:
 ## Supabase setup
 
 1. Create a Supabase project and enable the **PostGIS** extension (Database, Extensions).
-2. Run the files in `supabase/migrations/` in order, `0001` to `0008` (SQL editor, or `supabase db push`).
+2. Apply the migrations: put the connection string (Connect, Session pooler) in `SUPABASE_DB_URL` and run `npm run migrate`. It runs `0001` to `0010` in order and skips ones already applied. Or paste each file into the SQL editor yourself.
 3. Authentication, Providers: enable **Phone** (with an SMS provider) and **Email**. Add `http://localhost:3000/app/auth/callback` and your production address to the redirect URLs. Google is optional: enable it, then set `NEXT_PUBLIC_GOOGLE_AUTH=true`.
 4. Fill in `.env.local`.
+
+If you add a column to `profiles` later, grant it in a new migration (`grant select (new_column) on public.profiles to anon, authenticated;`). Reads of `profiles.phone` are blocked on purpose.
 
 The migrations create the tables, Row Level Security policies, storage buckets (public listing photos and avatars, private verification documents and chat photos), search and dashboard functions, and add chat tables to the Realtime publication.
 

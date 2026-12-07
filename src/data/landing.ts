@@ -4,7 +4,7 @@
  * connected or has nothing yet, sections that need real data simply stay empty or hidden.
  */
 import { createClient } from "@supabase/supabase-js";
-import { supabaseConfigured } from "@/lib/supabase/env";
+import { supabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 export type PublicListing = {
   id: string; title: string; area: string; lat: number; lng: number; pricePerPerson: number;
@@ -15,7 +15,7 @@ export type Testimonial = { name: string; role: string; quote: string };
 export type LandingSettings = { statsThreshold: { rooms: number; areas: number }; showStoreBadges: boolean };
 
 const HOUSE: Record<string, string> = { bedsitter: "Bedsitter", studio: "Studio", "1br": "1BR", "2br": "2BR", "3br_plus": "3BR+", maisonette: "Maisonette" };
-const db = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+const db = () => createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
 
 type Row = { id: string; title: string; area: string | null; lat: number; lng: number; price_from: number; house: string | null; spots_open: number; boosted: boolean; featured: boolean; cover_url: string | null };
 

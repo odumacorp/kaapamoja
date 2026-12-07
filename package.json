@@ -3,13 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-map-worker.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-map-worker.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "migrate": "node --env-file=.env.local --import tsx scripts/migrate.ts",
     "seed:admin": "node --env-file=.env.local --import tsx scripts/seed-admin.ts",
     "typecheck": "tsc --noEmit",
     "seed": "node --env-file=.env.local --import tsx scripts/seed.ts",
+    "seed:demo-users": "node --env-file=.env.local --import tsx scripts/seed-demo-users.ts",
     "seed:wipe": "node --env-file=.env.local --import tsx scripts/wipe-seed.ts"
   },
   "dependencies": {
@@ -34,12 +38,14 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "@types/web-push": "^3.6.4",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "pg": "^8.23.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"

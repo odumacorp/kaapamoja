@@ -7,7 +7,7 @@ import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
 if (!url || !key) { console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local first."); process.exit(1); }
 const db = createClient(url, key, { auth: { persistSession: false } });
 
@@ -86,6 +86,14 @@ async function main() {
   console.log("Clearing previous demo data…");
   const w = await db.rpc("wipe_seed_data");
   if (w.error) throw w.error;
+  // Accounts left behind by an interrupted run have no profile row, so remove them by address.
+  for (let page = 1; ; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw error;
+    const stale = data.users.filter((u) => u.email?.endsWith("@seed.kaapamoja.test"));
+    for (const u of stale) await db.auth.admin.deleteUser(u.id);
+    if (data.users.length < 200) break;
+  }
 
   const photos = await loadPhotos();
   const mk = (n: number, prefix: string, extra: (i: number) => Record<string, unknown>) =>

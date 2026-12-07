@@ -21,7 +21,7 @@ export function DrawOverlay({ mapRef, onDone, onCancel }: { mapRef: React.Mutabl
   return (
     <div className="absolute inset-0 z-20 cursor-crosshair touch-none bg-primary-dark/5"
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drawing.current = true; setPts([pos(e)]); }}
-      onPointerMove={(e) => drawing.current && setPts((p) => [...p, pos(e)])}
+      onPointerMove={(e) => { if (!drawing.current) return; const at = pos(e); setPts((p) => [...p, at]); }}
       onPointerUp={finish}>
       <svg className="size-full" aria-hidden>
         <polygon points={pts.map((p) => p.join(",")).join(" ")} fill="rgba(43,181,160,.2)" stroke="#1D8A79" strokeWidth="3" strokeLinejoin="round" />

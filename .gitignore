@@ -43,3 +43,6 @@ next-env.d.ts
 # framework-generated notes file
 AGENTS.md
 !.env.example
+
+# copied from the map library before dev and build
+/public/maplibre-gl-worker.mjs

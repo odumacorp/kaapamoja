@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
+import "./worker";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { NAIROBI } from "@/lib/geo";
 import { formatKESShort } from "@/lib/utils";
@@ -48,13 +49,19 @@ export default function MapCanvas({ listings, selectedId, onSelect, onUserMove, 
       m.addSource("listings", { type: "geojson", data: { type: "FeatureCollection", features: [] }, cluster: true, clusterRadius: 48, clusterMaxZoom: 14 });
       // Invisible layer: needed so the clustered source keeps loading. Pins themselves are HTML markers.
       m.addLayer({ id: "listings-hit", type: "circle", source: "listings", paint: { "circle-radius": 1, "circle-opacity": 0 } });
+      // Each listing is a point with a soft circle around it: the circle is the area it is in.
+      m.addSource("areas", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      m.addLayer({ id: "area-fill", type: "fill", source: "areas", paint: { "fill-color": "#2BB5A0", "fill-opacity": ["case", ["==", ["get", "id"], latest.current.selectedId ?? ""], 0.3, 0.14] } });
+      m.addLayer({ id: "area-line", type: "line", source: "areas", paint: { "line-color": "#1D8A79", "line-width": ["case", ["==", ["get", "id"], latest.current.selectedId ?? ""], 3, 1.5], "line-opacity": 0.8 } });
+      m.addSource("points", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      m.addLayer({ id: "listing-dots", type: "circle", source: "points", paint: { "circle-radius": ["case", ["==", ["get", "id"], latest.current.selectedId ?? ""], 10, 7], "circle-color": ["case", ["==", ["get", "boosted"], true], "#FFB38A", "#1D8A79"], "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
       m.addSource("seekers", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({ id: "seekers-fill", type: "fill", source: "seekers", paint: { "fill-color": "#C7B8F5", "fill-opacity": 0.35 } });
       m.addLayer({ id: "seekers-line", type: "line", source: "seekers", paint: { "line-color": "#8a73e6", "line-width": 1.5 } });
       m.addSource("zone", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({ id: "zone-fill", type: "fill", source: "zone", paint: { "fill-color": "#2BB5A0", "fill-opacity": 0.12 } });
       m.addLayer({ id: "zone-line", type: "line", source: "zone", paint: { "line-color": "#1D8A79", "line-width": 2.5, "line-dasharray": [2, 1] } });
-      sync();
+      safeSync();
     });
 
     const sync = () => {
@@ -99,7 +106,12 @@ export default function MapCanvas({ listings, selectedId, onSelect, onUserMove, 
       for (const [id, e] of markers.current) if (!seen.has(id)) { e.marker.remove(); markers.current.delete(id); }
     };
     (m as unknown as { _sync: () => void })._sync = sync;
-    m.on("render", () => { if (m.isSourceLoaded("listings")) sync(); });
+    // The source only exists after the map's "load" event, so check before asking about it.
+    const ready = () => Boolean(m.getSource("listings")) && m.isSourceLoaded("listings");
+    const safeSync = () => { try { if (ready()) sync(); } catch (err) { console.warn("Map labels could not be drawn", err); } };
+    m.on("render", safeSync);
+    m.on("idle", safeSync);
+    m.on("moveend", safeSync);
 
     m.on("movestart", (e) => { programmatic.current = !(e as { originalEvent?: unknown }).originalEvent; });
     m.on("moveend", () => {
@@ -107,7 +119,11 @@ export default function MapCanvas({ listings, selectedId, onSelect, onUserMove, 
       const b = m.getBounds();
       latest.current.onUserMove([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
     });
-    m.on("click", () => latest.current.onSelect(null));
+    m.on("click", (e) => {
+      const hit = m.getLayer("listing-dots") ? m.queryRenderedFeatures(e.point, { layers: ["listing-dots"] })[0] : undefined;
+      latest.current.onSelect(hit ? String(hit.properties?.id) : null);
+    });
+    m.on("mousemove", (e) => { if (m.getLayer("listing-dots")) m.getCanvas().style.cursor = m.queryRenderedFeatures(e.point, { layers: ["listing-dots"] }).length ? "pointer" : ""; });
 
     const live = markers.current;
     return () => { live.forEach((e) => e.marker.remove()); live.clear(); m.remove(); mapRef.current = null; };
@@ -123,6 +139,14 @@ export default function MapCanvas({ listings, selectedId, onSelect, onUserMove, 
         type: "FeatureCollection",
         features: listings.map((l) => ({ type: "Feature", geometry: { type: "Point", coordinates: [l.lng, l.lat] }, properties: { id: l.id, label: formatKESShort(l.price_from), boosted: l.boosted, area: l.area ?? "" } })),
       });
+      (m.getSource("areas") as maplibregl.GeoJSONSource | undefined)?.setData({
+        type: "FeatureCollection",
+        features: listings.map((l) => ({ ...circle(l.lng, l.lat, 350), properties: { id: l.id } })),
+      });
+      (m.getSource("points") as maplibregl.GeoJSONSource | undefined)?.setData({
+        type: "FeatureCollection",
+        features: listings.map((l) => ({ type: "Feature", geometry: { type: "Point", coordinates: [l.lng, l.lat] }, properties: { id: l.id, boosted: l.boosted } })),
+      });
     };
     if (m.getSource("listings")) apply(); else m.once("load", apply);
   }, [listings, mapRef]);
@@ -131,6 +155,12 @@ export default function MapCanvas({ listings, selectedId, onSelect, onUserMove, 
   useEffect(() => {
     const m = mapRef.current as (maplibregl.Map & { _sync?: () => void }) | null;
     m?._sync?.();
+    if (m?.getLayer("listing-dots")) {
+      const is: maplibregl.ExpressionSpecification = ["==", ["get", "id"], selectedId ?? ""];
+      m.setPaintProperty("listing-dots", "circle-radius", ["case", is, 10, 7]);
+      m.setPaintProperty("area-fill", "fill-opacity", ["case", is, 0.3, 0.14]);
+      m.setPaintProperty("area-line", "line-width", ["case", is, 3, 1.5]);
+    }
     const l = listings.find((x) => x.id === selectedId);
     if (m && l) { programmatic.current = true; m.easeTo({ center: [l.lng, l.lat], zoom: Math.max(m.getZoom(), 14), duration: 450 }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
