@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafaf7;
+  --foreground: #1f2933;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: #ffffff;
+  --color-primary: #2bb5a0;
+  --color-primary-dark: #1d8a79;
+  --color-primary-soft: #e3f6f3;
+  --color-accent: #ffb38a;
+  --color-accent-soft: #fff0e6;
+  --color-sky: #8ec9f5;
+  --color-lavender: #c7b8f5;
+  --color-muted: #5b6573;
+  --color-line: #ece9e1;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --radius-card: 20px;
+  --shadow-soft: 0 6px 24px -8px rgba(31, 41, 51, 0.12);
+  --shadow-lift: 0 14px 34px -10px rgba(31, 41, 51, 0.2);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 3px solid #1d8a79;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.hero-gradient {
+  background:
+    radial-gradient(60% 60% at 85% 10%, rgba(142, 201, 245, 0.35), transparent 70%),
+    radial-gradient(50% 50% at 5% 20%, rgba(255, 179, 138, 0.3), transparent 70%),
+    radial-gradient(50% 60% at 50% 100%, rgba(43, 181, 160, 0.18), transparent 70%);
+}
+
+@keyframes pin-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.pin-bounce { animation: pin-bounce 1.6s ease-in-out infinite; }
